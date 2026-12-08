@@ -1,0 +1,131 @@
+# Called from a team repository to build its Relay agents and upload them. Teams pin a release tag:
+#
+#   on: { push: { branches: [main] }, workflow_dispatch: {} }
+#   permissions: { contents: read, id-token: write }
+#   jobs:
+#     relay:
+#       uses: <relay-org>/agentplatform/.github/workflows/agent-publish.yml@agent-publish-v1
+#       with: { relay-url: "${{ vars.RELAY_URL }}" }
+#
+# Trust boundary: plan and build run the project's own code with read-only repository access and no secrets.
+# Only publish can request a GitHub OIDC token, and it runs no project code: it uploads the archives the build
+# produced. Relay accepts the token only from this workflow at an approved ref, matches the repository and folder
+# to a registered agent, and reruns the recorded suite itself before Fleet shows the build as a candidate.
+name: Publish Relay agents
+on:
+  workflow_call:
+    inputs:
+      relay-url:
+        description: Relay's address. When empty, builds and tests run but nothing is uploaded.
+        type: string
+        default: ""
+      node-version:
+        type: string
+        default: "24"
+      all:
+        description: Rebuild every project instead of those changed since the previous push
+        type: boolean
+        default: false
+permissions: {}
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      projects: ${{ steps.plan.outputs.projects }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ inputs.node-version }}
+      - name: Install dependencies
+        run: |
+          if [[ -f pnpm-lock.yaml ]]; then corepack enable && pnpm install --frozen-lockfile
+          else npm ci; fi
+      - id: plan
+        env:
+          BASE: ${{ !inputs.all && github.event_name == 'push' && github.event.before || '' }}
+        run: echo "projects=$(npx relay-agent affected --base "$BASE")" >> "$GITHUB_OUTPUT"
+
+  build:
+    needs: plan
+    if: needs.plan.outputs.projects != '[]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        path: ${{ fromJSON(needs.plan.outputs.projects) }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ inputs.node-version }}
+      - name: Install dependencies
+        run: |
+          if [[ -f pnpm-lock.yaml ]]; then corepack enable && pnpm install --frozen-lockfile
+          else npm ci; fi
+      - name: Build and run the recorded suite
+        env:
+          PROJECT: ${{ matrix.path }}
+        run: |
+          npx relay-agent build "$PROJECT" --commit "$GITHUB_SHA" --out "$RUNNER_TEMP/release"
+          printf '%s' "$PROJECT" > "$RUNNER_TEMP/release/relay-path"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: relay-build-${{ strategy.job-index }}
+          path: ${{ runner.temp }}/release/
+          retention-days: 3
+
+  publish:
+    needs: [plan, build]
+    if: always() && needs.plan.result == 'success' && needs.plan.outputs.projects != '[]'
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: relay-build-*
+          path: builds
+      - name: Upload builds and report failures to Relay
+        env:
+          RELAY_URL: ${{ inputs.relay-url }}
+          PROJECTS: ${{ needs.plan.outputs.projects }}
+        run: |
+          set -euo pipefail
+          if [[ -z "$RELAY_URL" ]]; then
+            echo "::notice::RELAY_URL is not set. Agents were built and tested but not uploaded to Relay."
+            exit 0
+          fi
+          origin=$(node -e 'console.log(new URL(process.argv[1]).origin)' "$RELAY_URL")
+          token() {
+            curl -sSf -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
+              "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=$origin" | jq -r .value
+          }
+          status=0
+          while read -r path; do
+            query=$(jq -rn --arg p "$path" '$p|@uri')
+            dir=$(grep -lx -F -- "$path" builds/*/relay-path 2>/dev/null | head -1 | xargs -r dirname || true)
+            archive=$(ls "${dir:-/nonexistent}"/*.tar.gz 2>/dev/null | head -1 || true)
+            if [[ -n "$archive" ]]; then
+              curl -sS --fail-with-body -X POST "$origin/api/agent-builds?path=$query" \
+                -H "Authorization: Bearer $(token)" -H "Content-Type: application/gzip" \
+                --data-binary "@$archive" || status=1
+            else
+              echo "::error::$path did not build. Relay keeps its previous candidate."
+              curl -sS --fail-with-body -X POST "$origin/api/agent-builds?path=$query&status=failed" \
+                -H "Authorization: Bearer $(token)" || true
+              status=1
+            fi
+            echo
+          done < <(jq -r '.[]' <<< "$PROJECTS")
+          exit $status

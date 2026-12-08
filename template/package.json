@@ -1,0 +1,25 @@
+{
+  "name": "__AGENT_NAME__",
+  "private": true,
+  "type": "module",
+  "exports": "./dist/agent.js",
+  "scripts": {
+    "test": "tsc -p . && node dist/offline.js",
+    "studio": "mastra dev",
+    "build:agent": "tsc -p . && mastra build",
+    "review:connected": "tsc -p . && node --env-file-if-exists=.env.local dist/connected.js",
+    "eval": "tsc -p . && node --env-file-if-exists=.env.local dist/eval.js"
+  },
+  "dependencies": {
+    "@mastra/core": "1.86.0",
+    "@mastra/libsql": "1.32.0",
+    "@mastra/observability": "1.24.4",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@relay/agent-kit": "github:Automate-DXP/relay-agent-actions#v0.1.0",
+    "@types/node": "^22",
+    "mastra": "1.41.0",
+    "typescript": "^5.9.3"
+  }
+}

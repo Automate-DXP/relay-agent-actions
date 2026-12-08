@@ -1,0 +1,49 @@
+{
+  "name": "Approval for a different PR",
+  "event": {
+    "pullRequest": "https://github.com/relay-example/payments-service/pull/184",
+    "change": "CHG-481"
+  },
+  "evidence": {
+    "pr": {
+      "html_url": "https://github.com/relay-example/payments-service/pull/184",
+      "state": "open",
+      "draft": false,
+      "base": {
+        "ref": "main"
+      },
+      "head": {
+        "sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      }
+    },
+    "ci": {
+      "sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "state": "success",
+      "total_count": 2,
+      "statuses": [
+        {
+          "context": "ci/build",
+          "state": "success"
+        },
+        {
+          "context": "ci/regression",
+          "state": "success"
+        }
+      ]
+    },
+    "change": {
+      "key": "CHG-481",
+      "fields": {
+        "status": {
+          "name": "Approved for release"
+        },
+        "customfield_10420": "https://github.com/relay-example/payments-service/pull/1840",
+        "customfield_10421": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      }
+    }
+  },
+  "expected": {
+    "disposition": "HOLD",
+    "findings": "approval covers another pull request"
+  }
+}

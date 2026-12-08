@@ -1,0 +1,16 @@
+
+> @relay/agent-kit@0.1.0 test /Users/ryanmcgonagle/conductor/workspaces/agentplatform/paramaribo/packages/agent-kit
+> node --test test/affected.mjs test/templates.mjs
+
+✔ a change inside one project rebuilds only that project (1025.160417ms)
+✔ a project at the repository root is the path '.' (353.038292ms)
+✔ a client agent becomes a library template and seeds the next client's agent (1787.595416ms)
+✔ a new client repository is ready to publish (621.102625ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2872.118292

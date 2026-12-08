@@ -1,0 +1,77 @@
+{
+  "relay": 1,
+  "workflow": "releaseReview",
+  "requiredConnections": [
+    "github",
+    "jira"
+  ],
+  "allowedActions": [
+    "GITHUB_GET_A_PULL_REQUEST",
+    "GITHUB_GET_THE_COMBINED_STATUS_FOR_A_SPECIFIC_REFERENCE",
+    "JIRA_GET_ISSUE"
+  ],
+  "sample": "cases/ci-regression.json",
+  "evaluations": [
+    {
+      "input": "cases/approval-for-a-different-pr.json",
+      "expected": {
+        "disposition": "HOLD",
+        "findings": "approval covers another pull request"
+      }
+    },
+    {
+      "input": "cases/approved-change-with-passing-ci.json",
+      "expected": {
+        "disposition": "READY_FOR_REVIEW",
+        "findings": "approval and CI match the release candidate"
+      }
+    },
+    {
+      "input": "cases/change-awaiting-approval.json",
+      "expected": {
+        "disposition": "HOLD",
+        "findings": "change approval pending"
+      }
+    },
+    {
+      "input": "cases/ci-regression.json",
+      "expected": {
+        "disposition": "HOLD",
+        "findings": "combined CI status is not successful; ci/regression requires verification"
+      }
+    },
+    {
+      "input": "cases/ci-snapshot-from-another-commit.json",
+      "expected": {
+        "disposition": "HOLD",
+        "findings": "CI covers another commit"
+      }
+    },
+    {
+      "input": "cases/new-commit-since-approval.json",
+      "expected": {
+        "disposition": "HOLD",
+        "findings": "approval is stale for this commit"
+      }
+    },
+    {
+      "input": "cases/regression-status-missing.json",
+      "expected": {
+        "disposition": "HOLD",
+        "findings": "ci/regression requires verification"
+      }
+    }
+  ],
+  "input": {
+    "pullRequest": {
+      "label": "Pull request URL",
+      "pattern": "^https://github\\.com/[\\w.-]+/[\\w.-]+/pull/[1-9]\\d*$",
+      "example": "https://github.com/OWNER/REPO/pull/123"
+    },
+    "change": {
+      "label": "Jira issue key",
+      "pattern": "^[A-Z][A-Z0-9_]*-[1-9]\\d*$",
+      "example": "CHG-123"
+    }
+  }
+}
