@@ -118,7 +118,8 @@ jobs:
             sha=$(sha256sum "$archive" | cut -d' ' -f1)
             reply=$(curl -sS --fail-with-body -X POST "$origin/api/agent-builds?path=$query&sha256=$sha" \
               -H "Authorization: Bearer $(token)") || { echo "$reply"; return 1; }
-            echo "$reply"
+            # The upload URL is a short-lived write credential: keep it out of the log.
+            jq -c 'del(.upload)' <<< "$reply"
             upload=$(jq -r '.upload // empty' <<< "$reply")
             complete=$(jq -r '.complete // empty' <<< "$reply")
             [[ -z "$upload" ]] && return 0 # An earlier attempt of this run already uploaded it.
