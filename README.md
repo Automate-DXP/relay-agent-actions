@@ -5,7 +5,7 @@ Create, test and package Relay agents in your team's own repository.
 ## Set up a client repository
 
 ```sh
-npx --package github:Automate-DXP/relay-agent-actions#v0.1.2 relay-agent repo acme-agents
+npx --package github:Automate-DXP/relay-agent-actions#v0.1.3 relay-agent repo acme-agents
 cd acme-agents && git init && npm install
 npx relay-agent init agents/pr-gate --template github:Automate-DXP/relay-agent-templates/release-gate#v1
 ```
@@ -21,7 +21,7 @@ repository root also works; Relay records its path as `.`.
 ```sh
 mkdir team-agents && cd team-agents && git init
 npm init -y                       # or a pnpm workspace with packages: [agents/*]
-npm install -D github:Automate-DXP/relay-agent-actions#v0.1.2
+npm install -D github:Automate-DXP/relay-agent-actions#v0.1.3
 npx relay-agent init agents/my-reviewer
 npm install
 cd agents/my-reviewer && npx relay-agent test

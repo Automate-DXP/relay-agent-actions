@@ -133,7 +133,8 @@ jobs:
           status=0
           while read -r path; do
             query=$(jq -rn --arg p "$path" '$p|@uri')
-            dir=$(grep -lx -F -- "$path" builds/*/relay-path 2>/dev/null | head -1 | xargs -r dirname || true)
+            # One downloaded artifact lands in builds/, several land in builds/<name>/. Search both layouts.
+            dir=$(grep -rlx -F --include=relay-path -- "$path" builds 2>/dev/null | head -1 | xargs -r dirname || true)
             archive=$(ls "${dir:-/nonexistent}"/*.tar.gz 2>/dev/null | head -1 || true)
             if [[ -n "$archive" ]]; then
               publish "$query" "$archive" || status=1
