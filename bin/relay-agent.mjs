@@ -63,7 +63,7 @@ async function main() {
     if (!target) throw Error("Usage: relay-agent repo <path> [--workflow <ref>]");
     const dir = await createRepo(target, { workflow: values.workflow });
     const where = relative(process.cwd(), dir) || ".";
-    return console.log("Created " + where + "\nNext: cd " + where + " && npm install && npx relay-agent init agents/<name>" +
+    return console.log("Created " + where + "\nNext: cd " + where + " && npm install && npx relay-agent init agents/<client>/<agent>" +
       "\nSet the RELAY_URL GitHub variable to Relay's address so pushes upload builds.");
   }
   if (command === "template") {

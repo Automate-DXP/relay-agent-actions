@@ -54,3 +54,18 @@ test("a project at the repository root is the path '.'", async t => {
   const next = await r.commit({ "policy.ts": "2" });
   assert.deepEqual(affected(r.dir, r.first, next), ["."]);
 });
+
+test("nested client agents and legacy folders are discovered by their full paths", async t => {
+  const r = await repo({
+    "agents/acme/inbox-digest/relay.json": "{}",
+    "agents/acme/pr-gate/relay.json": "{}",
+    "agents/globex/inbox-digest/relay.json": "{}",
+    "agents/old-reviewer/relay.json": "{}",
+  });
+  t.after(() => rm(r.dir, { recursive: true, force: true }));
+  assert.deepEqual(projects(r.dir), [
+    "agents/acme/inbox-digest", "agents/acme/pr-gate", "agents/globex/inbox-digest", "agents/old-reviewer",
+  ]);
+  const next = await r.commit({ "agents/globex/inbox-digest/agent.ts": "changed" });
+  assert.deepEqual(affected(r.dir, r.first, next), ["agents/globex/inbox-digest"]);
+});

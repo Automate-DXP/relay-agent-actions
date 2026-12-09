@@ -6,6 +6,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
+import { projectName } from "../lib/manifest.mjs";
 
 const cli = fileURLToPath(new URL("../bin/relay-agent.mjs", import.meta.url));
 const relay = (cwd, ...args) => spawnSync(process.execPath, [cli, ...args], { cwd, encoding: "utf8" });
@@ -69,10 +70,10 @@ test("a client agent becomes a library template and seeds the next client's agen
 test("the inbox digest starter is a complete project that shares the runtime contract", async t => {
   const tmp = await mkdtemp(join(tmpdir(), "relay-digest-"));
   t.after(() => rm(tmp, { recursive: true, force: true }));
-  const made = relay(tmp, "init", "relay-agents/agents/acme-inbox-digest", "--template", "inbox-digest");
+  const made = relay(tmp, "init", "relay-agents/agents/acme/inbox-digest", "--template", "inbox-digest");
   assert.equal(made.status, 0, made.stderr);
-  const project = join(tmp, "relay-agents/agents/acme-inbox-digest");
-  assert.equal(await name(project), "acme-inbox-digest");
+  const project = join(tmp, "relay-agents/agents/acme/inbox-digest");
+  assert.equal(await name(project), "@acme/inbox-digest");
   assert.ok(existsSync(join(project, ".gitignore")) && existsSync(join(project, ".env.example")));
   const spec = JSON.parse(await readFile(join(project, "relay.json"), "utf8"));
   assert.deepEqual(spec.requiredConnections, ["gmail", "slack"]);
@@ -92,7 +93,7 @@ test("a new client repository is ready to publish", async t => {
   assert.equal(made.status, 0, made.stderr);
   const repo = join(tmp, "acme-agents");
   const pkg = JSON.parse(await readFile(join(repo, "package.json"), "utf8"));
-  assert.deepEqual(pkg.workspaces, ["agents/*"]);
+  assert.deepEqual(pkg.workspaces, ["agents/*/*"]);
   const kit = JSON.parse(await readFile(fileURLToPath(new URL("../package.json", import.meta.url)), "utf8"));
   assert.equal(pkg.devDependencies["@relay/agent-kit"], "github:Automate-DXP/relay-agent-actions#v" + kit.version);
   const starter = JSON.parse(await readFile(fileURLToPath(new URL("../template/package.json", import.meta.url)), "utf8"));
@@ -107,6 +108,12 @@ test("a new client repository is ready to publish", async t => {
   assert.match(workflow, /uses: Automate-DXP\/relay-agent-actions\/\.github\/workflows\/agent-publish\.yml@agent-publish-v1/);
   assert.match(workflow, /relay-url: \$\{\{ vars\.RELAY_URL \}\}\n/);
   assert.match(workflow, /id-token: write/);
-  assert.equal(relay(repo, "init", "agents/pr-gate").status, 0);
+  for (const client of ["acme", "globex"]) {
+    const path = "agents/" + client + "/pr-gate";
+    assert.equal(relay(repo, "init", path).status, 0);
+    assert.equal(await projectName(join(repo, path)), "pr-gate", "Relay keeps the unscoped agent name");
+  }
+  const workspaces = execFileSync("npm", ["pkg", "get", "name", "--workspaces"], { cwd: repo, encoding: "utf8" });
+  assert.deepEqual(JSON.parse(workspaces), { "@acme/pr-gate": "@acme/pr-gate", "@globex/pr-gate": "@globex/pr-gate" });
   assert.notEqual(relay(tmp, "repo", "acme-agents").status, 0, "Existing work is kept");
 });
