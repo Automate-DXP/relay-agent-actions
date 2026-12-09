@@ -1,0 +1,27 @@
+{
+  "name": "__AGENT_NAME__",
+  "private": true,
+  "type": "module",
+  "exports": "./dist/digest.js",
+  "scripts": {
+    "test": "tsc -p . && node dist/offline.js",
+    "studio": "mastra dev",
+    "build:agent": "tsc -p . && mastra build"
+  },
+  "dependencies": {
+    "@mastra/core": "1.86.0",
+    "@mastra/libsql": "1.32.0",
+    "@mastra/observability": "1.24.4",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@relay/agent-kit": "github:Automate-DXP/relay-agent-actions#v0.1.5",
+    "@types/node": "^22",
+    "mastra": "1.41.0",
+    "typescript": "^5.9.3"
+  },
+  "overrides": {
+    "@mastra/deployer": "1.87.0",
+    "@mastra/server": "1.87.0"
+  }
+}

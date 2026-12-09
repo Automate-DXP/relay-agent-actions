@@ -66,6 +66,24 @@ test("a client agent becomes a library template and seeds the next client's agen
   assert.notEqual(relay(tmp, "init", "globex-agents/agents/release-check").status, 0, "Existing projects are not overwritten");
 });
 
+test("the inbox digest starter is a complete project that shares the runtime contract", async t => {
+  const tmp = await mkdtemp(join(tmpdir(), "relay-digest-"));
+  t.after(() => rm(tmp, { recursive: true, force: true }));
+  const made = relay(tmp, "init", "relay-agents/agents/acme-inbox-digest", "--template", "inbox-digest");
+  assert.equal(made.status, 0, made.stderr);
+  const project = join(tmp, "relay-agents/agents/acme-inbox-digest");
+  assert.equal(await name(project), "acme-inbox-digest");
+  assert.ok(existsSync(join(project, ".gitignore")) && existsSync(join(project, ".env.example")));
+  const spec = JSON.parse(await readFile(join(project, "relay.json"), "utf8"));
+  assert.deepEqual(spec.requiredConnections, ["gmail", "slack"]);
+  assert.ok(spec.input.gmailLabel, "Workspace runs fill gmailLabel from the environment's settings");
+  for (const evaluation of spec.evaluations)
+    assert.deepEqual(JSON.parse(await readFile(join(project, evaluation.input), "utf8")).expected, evaluation.expected,
+      evaluation.input + " and relay.json disagree");
+  const starter = fileURLToPath(new URL("../template/relay.ts", import.meta.url));
+  assert.equal(await readFile(join(project, "relay.ts"), "utf8"), await readFile(starter, "utf8"), "Both starters ship the same relay.ts");
+});
+
 test("a new client repository is ready to publish", async t => {
   const tmp = await mkdtemp(join(tmpdir(), "relay-repo-"));
   t.after(() => rm(tmp, { recursive: true, force: true }));
@@ -79,6 +97,12 @@ test("a new client repository is ready to publish", async t => {
   assert.equal(pkg.devDependencies["@relay/agent-kit"], "github:Automate-DXP/relay-agent-actions#v" + kit.version);
   const starter = JSON.parse(await readFile(fileURLToPath(new URL("../template/package.json", import.meta.url)), "utf8"));
   assert.equal(starter.devDependencies["@relay/agent-kit"], pkg.devDependencies["@relay/agent-kit"], "Starter and repo use the same kit");
+  // A fresh install otherwise picks a newer @mastra/deployer whose bundles do not start.
+  assert.deepEqual(pkg.overrides, starter.overrides);
+  assert.equal(starter.overrides["@mastra/deployer"], "1.87.0");
+  const digest = JSON.parse(await readFile(fileURLToPath(new URL("../inbox-digest/package.json", import.meta.url)), "utf8"));
+  assert.deepEqual(digest.overrides, starter.overrides, "Both starters pin the same Mastra build tools");
+  assert.equal(digest.devDependencies["@relay/agent-kit"], pkg.devDependencies["@relay/agent-kit"]);
   const workflow = await readFile(join(repo, ".github/workflows/relay.yml"), "utf8");
   assert.match(workflow, /uses: Automate-DXP\/relay-agent-actions\/\.github\/workflows\/agent-publish\.yml@agent-publish-v1/);
   assert.match(workflow, /relay-url: \$\{\{ vars\.RELAY_URL \}\}\n/);

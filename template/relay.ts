@@ -60,6 +60,25 @@ export function runtimeTools(env: Env = process.env): RelayTools {
   return env.RELAY_RUN_URL ? hostedTools(env) : composioTools(env);
 }
 
+/**
+ * For digest agents: the Gmail message IDs, in the order given, that this workspace and environment have not yet
+ * posted or reserved. Personal runs and local development return every ID. Return the posted entries as
+ * `{ digest: { mailbox, entries: [{ messageId, summary }] } }`; Relay posts at most ten after approval.
+ */
+export async function unsentMessages(mailbox: string, ids: string[], env: Env = process.env): Promise<string[]> {
+  if (!env.RELAY_RUN_URL) return ids;
+  const response = await fetch(env.RELAY_RUN_URL + "/unsent", {
+    method: "POST",
+    headers: { authorization: "Bearer " + setting(env, "RELAY_RUN_TOKEN", ""), "Content-Type": "application/json" },
+    redirect: "error",
+    signal: AbortSignal.timeout(30_000),
+    body: JSON.stringify({ mailbox, ids }),
+  });
+  const body = await response.json().catch(() => ({}));
+  if (!response.ok) throw Error(body.error ?? "Relay refused the unsent check (HTTP " + response.status + ")");
+  return body.ids;
+}
+
 /** A Mastra model setting. Hosted runs reach the model through Relay with the run token. */
 export function relayModel<T extends `${string}/${string}`>(id: T, env: Env = process.env) {
   if (!env.RELAY_RUN_URL) return id;

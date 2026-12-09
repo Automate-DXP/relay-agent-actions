@@ -5,13 +5,18 @@ Create, test and package Relay agents in your team's own repository.
 ## Set up a client repository
 
 ```sh
-npx --package github:Automate-DXP/relay-agent-actions#v0.1.4 relay-agent repo acme-agents
-cd acme-agents && git init && npm install
-npx relay-agent init agents/pr-gate --template github:Automate-DXP/relay-agent-templates/release-gate#v1
+npx --package github:Automate-DXP/relay-agent-actions#v0.1.5 relay-agent repo agentsdxp
+cd agentsdxp && git init && npm install
+npx relay-agent init agents/acme-inbox-digest --template inbox-digest && npm install
 ```
 
-`repo` writes the npm workspace, `.gitignore` and `.github/workflows/relay.yml`, which reads Relay's address from the
-`RELAY_URL` GitHub variable. Pass `--workflow` to point at a different approved publish workflow ref.
+AutomatedXP keeps client agents in one private repository, `Automate-DXP/agentsdxp`, with one folder per client
+agent. `repo` writes the npm workspace, `.gitignore` and `.github/workflows/relay.yml`, which reads Relay's address
+from the `RELAY_URL` GitHub variable. Pass `--workflow` to point at a different approved publish workflow ref.
+
+The generated `package.json` pins `@mastra/deployer` and `@mastra/server` in `overrides`. A fresh install otherwise
+picks newer versions whose bundles do not start with the starters' `@mastra/core`, and the build check fails with
+`ERR_PACKAGE_PATH_NOT_EXPORTED`. Keep the pins until you raise `@mastra/core` with them.
 
 ## Set up a repository by hand
 
@@ -21,7 +26,8 @@ repository root also works; Relay records its path as `.`.
 ```sh
 mkdir team-agents && cd team-agents && git init
 npm init -y                       # or a pnpm workspace with packages: [agents/*]
-npm install -D github:Automate-DXP/relay-agent-actions#v0.1.4
+npm install -D github:Automate-DXP/relay-agent-actions#v0.1.5
+npm pkg set overrides.@mastra/deployer=1.87.0 overrides.@mastra/server=1.87.0
 npx relay-agent init agents/my-reviewer
 npm install
 cd agents/my-reviewer && npx relay-agent test
@@ -41,7 +47,9 @@ npx relay-agent init agents/pr-gate --template ../relay-agent-templates/release-
 npx relay-agent init agents/pr-gate --template https://git.example.com/lib.git//release-gate#v3
 ```
 
-Without `--template`, `init` uses the built-in release reviewer starter. To grow the library, save a finished agent
+Without `--template`, `init` uses the built-in release reviewer starter. `--template inbox-digest` uses the built-in
+Gmail-to-Slack digest starter: it reads a Gmail label, asks Relay which emails are unsent and drafts a digest that
+Relay posts after a releaser approves it. To grow the library, save a finished agent
 as a new template, then remove client data from it before committing:
 
 ```sh

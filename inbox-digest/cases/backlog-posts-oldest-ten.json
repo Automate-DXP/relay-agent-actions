@@ -1,0 +1,130 @@
+{
+  "event": {
+    "gmailLabel": "Digest"
+  },
+  "evidence": {
+    "mailbox": "ops@acme.example",
+    "messages": [
+      {
+        "messageId": "18d0200b",
+        "sender": "Status Bot <status@acme.example>",
+        "subject": "Daily status 12",
+        "preview": "Status report number 12."
+      },
+      {
+        "messageId": "18d0200a",
+        "sender": "Status Bot <status@acme.example>",
+        "subject": "Daily status 11",
+        "preview": "Status report number 11."
+      },
+      {
+        "messageId": "18d02009",
+        "sender": "Status Bot <status@acme.example>",
+        "subject": "Daily status 10",
+        "preview": "Status report number 10."
+      },
+      {
+        "messageId": "18d02008",
+        "sender": "Status Bot <status@acme.example>",
+        "subject": "Daily status 9",
+        "preview": "Status report number 9."
+      },
+      {
+        "messageId": "18d02007",
+        "sender": "Status Bot <status@acme.example>",
+        "subject": "Daily status 8",
+        "preview": "Status report number 8."
+      },
+      {
+        "messageId": "18d02006",
+        "sender": "Status Bot <status@acme.example>",
+        "subject": "Daily status 7",
+        "preview": "Status report number 7."
+      },
+      {
+        "messageId": "18d02005",
+        "sender": "Status Bot <status@acme.example>",
+        "subject": "Daily status 6",
+        "preview": "Status report number 6."
+      },
+      {
+        "messageId": "18d02004",
+        "sender": "Status Bot <status@acme.example>",
+        "subject": "Daily status 5",
+        "preview": "Status report number 5."
+      },
+      {
+        "messageId": "18d02003",
+        "sender": "Status Bot <status@acme.example>",
+        "subject": "Daily status 4",
+        "preview": "Status report number 4."
+      },
+      {
+        "messageId": "18d02002",
+        "sender": "Status Bot <status@acme.example>",
+        "subject": "Daily status 3",
+        "preview": "Status report number 3."
+      },
+      {
+        "messageId": "18d02001",
+        "sender": "Status Bot <status@acme.example>",
+        "subject": "Daily status 2",
+        "preview": "Status report number 2."
+      },
+      {
+        "messageId": "18d02000",
+        "sender": "Status Bot <status@acme.example>",
+        "subject": "Daily status 1",
+        "preview": "Status report number 1."
+      }
+    ],
+    "sent": []
+  },
+  "expected": {
+    "digest": {
+      "mailbox": "ops@acme.example",
+      "entries": [
+        {
+          "messageId": "18d02000",
+          "summary": "Status Bot: daily status report 1."
+        },
+        {
+          "messageId": "18d02001",
+          "summary": "Status Bot: daily status report 2."
+        },
+        {
+          "messageId": "18d02002",
+          "summary": "Status Bot: daily status report 3."
+        },
+        {
+          "messageId": "18d02003",
+          "summary": "Status Bot: daily status report 4."
+        },
+        {
+          "messageId": "18d02004",
+          "summary": "Status Bot: daily status report 5."
+        },
+        {
+          "messageId": "18d02005",
+          "summary": "Status Bot: daily status report 6."
+        },
+        {
+          "messageId": "18d02006",
+          "summary": "Status Bot: daily status report 7."
+        },
+        {
+          "messageId": "18d02007",
+          "summary": "Status Bot: daily status report 8."
+        },
+        {
+          "messageId": "18d02008",
+          "summary": "Status Bot: daily status report 9."
+        },
+        {
+          "messageId": "18d02009",
+          "summary": "Status Bot: daily status report 10."
+        }
+      ]
+    }
+  }
+}

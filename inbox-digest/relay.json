@@ -1,0 +1,120 @@
+{
+  "relay": 1,
+  "workflow": "inboxDigest",
+  "requiredConnections": [
+    "gmail",
+    "slack"
+  ],
+  "allowedActions": [
+    "GMAIL_GET_PROFILE",
+    "GMAIL_FETCH_EMAILS"
+  ],
+  "sample": "cases/three-new-emails.json",
+  "evaluations": [
+    {
+      "input": "cases/backlog-posts-oldest-ten.json",
+      "expected": {
+        "digest": {
+          "mailbox": "ops@acme.example",
+          "entries": [
+            {
+              "messageId": "18d02000",
+              "summary": "Status Bot: daily status report 1."
+            },
+            {
+              "messageId": "18d02001",
+              "summary": "Status Bot: daily status report 2."
+            },
+            {
+              "messageId": "18d02002",
+              "summary": "Status Bot: daily status report 3."
+            },
+            {
+              "messageId": "18d02003",
+              "summary": "Status Bot: daily status report 4."
+            },
+            {
+              "messageId": "18d02004",
+              "summary": "Status Bot: daily status report 5."
+            },
+            {
+              "messageId": "18d02005",
+              "summary": "Status Bot: daily status report 6."
+            },
+            {
+              "messageId": "18d02006",
+              "summary": "Status Bot: daily status report 7."
+            },
+            {
+              "messageId": "18d02007",
+              "summary": "Status Bot: daily status report 8."
+            },
+            {
+              "messageId": "18d02008",
+              "summary": "Status Bot: daily status report 9."
+            },
+            {
+              "messageId": "18d02009",
+              "summary": "Status Bot: daily status report 10."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "input": "cases/nothing-new.json",
+      "expected": {
+        "digest": {
+          "mailbox": "ops@acme.example",
+          "entries": []
+        }
+      }
+    },
+    {
+      "input": "cases/skips-emails-already-posted.json",
+      "expected": {
+        "digest": {
+          "mailbox": "ops@acme.example",
+          "entries": [
+            {
+              "messageId": "18c01001",
+              "summary": "Dana Ruiz (Contoso) asks whether the support tier stays the same at renewal."
+            },
+            {
+              "messageId": "18c01003",
+              "summary": "Priya Shah shared the board pack draft and wants comments by Wednesday."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "input": "cases/three-new-emails.json",
+      "expected": {
+        "digest": {
+          "mailbox": "ops@acme.example",
+          "entries": [
+            {
+              "messageId": "18c01000",
+              "summary": "Northwind Billing: invoice INV-2041 for November is due Friday 12 December."
+            },
+            {
+              "messageId": "18c01001",
+              "summary": "Dana Ruiz (Contoso) asks whether the support tier stays the same at renewal."
+            },
+            {
+              "messageId": "18c01002",
+              "summary": "Fabrikam Logistics: the pallet order is delayed by weather and now arrives Monday."
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "input": {
+    "gmailLabel": {
+      "label": "Gmail label",
+      "example": "Digest"
+    }
+  }
+}

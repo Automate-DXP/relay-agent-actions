@@ -12,7 +12,7 @@ import { createProject, saveTemplate } from "../lib/template.mjs";
 const usage = `relay-agent repo <path> [--workflow <ref>]
                                              Set up a new client repository with the publish workflow
 relay-agent init <path> [--template <source>]
-                                             Create a project. Sources: release-reviewer (default),
+                                             Create a project. Sources: release-reviewer (default), inbox-digest,
                                              ./library/folder, github:OWNER/REPO/PATH[#REF], GIT_URL//PATH[#REF]
 relay-agent template [path] <library/name>   Save a finished project into a template library
 relay-agent test [path] [--case <name>]      Run the recorded cases (no credentials)

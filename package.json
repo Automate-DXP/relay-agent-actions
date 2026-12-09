@@ -1,6 +1,6 @@
 {
   "name": "@relay/agent-kit",
-  "version": "0.1.4",
+  "version": "0.1.5",
   "description": "Create, test, package and run Relay agents outside the platform repository",
   "type": "module",
   "bin": {
@@ -16,6 +16,7 @@
     "bin",
     "lib",
     "template",
+    "inbox-digest",
     "README.md"
   ],
   "engines": {

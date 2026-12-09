@@ -1,0 +1,39 @@
+{
+  "event": {
+    "gmailLabel": "Digest"
+  },
+  "evidence": {
+    "mailbox": "ops@acme.example",
+    "messages": [
+      {
+        "messageId": "18c01002",
+        "sender": "Fabrikam Logistics <ops@fabrikam.example>",
+        "subject": "Shipment delayed to Monday",
+        "preview": "Your pallet order is delayed by weather and will arrive Monday."
+      },
+      {
+        "messageId": "18c01001",
+        "sender": "Dana Ruiz <dana@contoso.example>",
+        "subject": "Renewal terms question",
+        "preview": "Before we renew, can you confirm whether the support tier stays the same?"
+      },
+      {
+        "messageId": "18c01000",
+        "sender": "Northwind Billing <billing@northwind.example>",
+        "subject": "Invoice INV-2041 due Friday",
+        "preview": "Please find attached invoice INV-2041 for November, due Friday 12 December."
+      }
+    ],
+    "sent": [
+      "18c01000",
+      "18c01001",
+      "18c01002"
+    ]
+  },
+  "expected": {
+    "digest": {
+      "mailbox": "ops@acme.example",
+      "entries": []
+    }
+  }
+}
